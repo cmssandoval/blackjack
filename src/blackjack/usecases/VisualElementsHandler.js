@@ -12,7 +12,7 @@ export const visualElementsHandler = () => {
 
     // Divs de cartas y Spans de puntos de los jugadores
     const divCartasJugadores = document.querySelectorAll('.divCartas'),
-        spanPuntosJugadores = document.querySelectorAll('span');
+        spanPuntosJugadores = document.querySelectorAll('.span-puntos');
 
     const elementosHTML = { btnNuevoJuego, btnPedirCarta, btnDetenerJuego, divCartasJugadores, spanPuntosJugadores };
     return elementosHTML;

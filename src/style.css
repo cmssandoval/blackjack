@@ -3,6 +3,12 @@ html, body {
     color: white;
 }
 
+footer {
+    position: fixed;
+    bottom: 0;
+    width: 100%;
+}
+
 .div-botones button {
     font-size: .9rem;
 }

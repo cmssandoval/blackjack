@@ -2,13 +2,14 @@
 
 > Contrato de la Fase 0. Congela reglas, alcance, decisiones y criterios de aceptación antes de escribir código de producción.
 
-- **Estado:** Fase 1 integrada en `develop`; Fase 2 pendiente
+- **Estado:** Fase 2 completada en rama local; PR pendiente
 - **Rama de integración:** `develop`
-- **Rama de trabajo actual:** `develop`
+- **Rama de trabajo actual:** `refactor/02-domain` (Fase 2, local, sin push)
 - **Rama estable y de deploy:** `main`
 - **Versión legado respaldada:** tag `v1.0.0-legacy` (local y remoto)
 - **Contrato:** commit `73162ce`; cierre Fase 0: `7939e9e`
 - **Fase 1:** commits `72bae17`, `272318b` y `2d3c435`; PR #1; merge `2ae4855`
+- **Fase 2:** commits `a66f886`, `b268ff9` y `4d642be`
 - **Última actualización:** 2026-12-10
 
 ## 1. Contexto
@@ -275,6 +276,7 @@ Ninguna. La configuración S17/H17 se resuelve a nivel de código en `src/config
 |---|---|---|---|
 | 2026-12-10 | 0 | Contrato congelado y línea base creada | Tag `v1.0.0-legacy`; rama `develop`; commits `73162ce` y `7939e9e` |
 | 2026-12-10 | 1 | Scaffold React + TS + Tailwind + Lucide, tests y CI | Commits `72bae17`, `272318b` y `2d3c435`; PR #1; merge `2ae4855`; CI en verde (28s) |
+| 2026-12-10 | 2 | Dominio puro de mazo, puntaje, reglas y resolución | Commits `a66f886`, `b268ff9` y `4d642be`; 50 tests; cobertura 100% |
 
 ### Fase 1 — Scaffold (completada)
 
@@ -286,6 +288,16 @@ Ninguna. La configuración S17/H17 se resuelve a nivel de código en `src/config
 - [x] Gates en verde: lint, typecheck, tests con cobertura y build.
 - [x] Sin lógica de juego.
 
+### Fase 2 — Dominio (completada)
+
+- [x] Tipos de dominio en `src/types/blackjack.ts`; `CardId` usa el formato de los assets (`AS`, `10H`).
+- [x] Reglas en `src/config/gameRules.ts`: S17, peek y auto-stand.
+- [x] Mazo de 52 cartas, Fisher-Yates con RNG inyectable, reparto y reciclado inmutables.
+- [x] Puntaje soft/hard con ases flexibles, natural y bust.
+- [x] Política de banca S17/H17, peek, auto-stand y resolución de ronda.
+- [x] 50 tests unitarios de dominio sin React ni DOM; cobertura 100%.
+- [x] Gates en verde: lint, typecheck, tests con cobertura y build.
+
 ### Próximo paso
 
-**Fase 2 — Dominio puro.** Crear `types/blackjack.ts`, `config/gameRules.ts` y `utils/blackjack/{deck,score,rules}.ts`. Implementar mazo de 52 cartas, Fisher-Yates con RNG inyectable, puntaje soft/hard, natural, bust, política S17/H17, peek y resolución. Tests unitarios sin React ni DOM. Gate: dominio cubierto y sin imports de React/DOM.
+**Fase 3 — Estado de partida.** Ampliar `types/blackjack.ts` con `GameState` y `GameAction`; crear el reducer puro de ronda, `contexts/GameContext.ts` + `contexts/GameProvider.tsx` y el turno de la banca con efectos y timers con cleanup. Implementar reparto inicial 2+2, carta oculta, peek, natural, pedir, plantarse y turno de banca. Tests de transiciones sin DOM. Gate: ronda completa simulada y cubierta, sin estado obsoleto ni mutaciones.

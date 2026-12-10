@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useMemo, useReducer } from 'react';
+import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { GAME_RULES } from '@/config/gameRules';
+import type { Stats } from '@/schemas/stats';
 import { createShuffledDeck } from '@/utils/blackjack/deck';
 import type { RandomSource } from '@/utils/blackjack/deck';
 import {
@@ -9,6 +10,12 @@ import {
 } from '@/utils/blackjack/game';
 import { dealerShouldHit } from '@/utils/blackjack/rules';
 import { scoreHand } from '@/utils/blackjack/score';
+import {
+  loadStats,
+  recordRound,
+  resetStats as resetStoredStats,
+  saveStats,
+} from '@/utils/stats';
 import { GameContext } from './GameContext';
 
 const DEALER_STEP_DELAY_MS = 700;
@@ -29,6 +36,8 @@ export const GameProvider = ({
   dealerStepDelayMs = DEALER_STEP_DELAY_MS,
 }: GameProviderProps) => {
   const [state, dispatch] = useReducer(gameReducer, createInitialGameState());
+  const [stats, setStats] = useState<Stats>(() => loadStats());
+  const recordedRound = useRef<number | null>(null);
 
   const startRound = useCallback(() => {
     dispatch({ type: 'start-round', deck: createShuffledDeck(rng) });
@@ -58,6 +67,36 @@ export const GameProvider = ({
     return () => window.clearTimeout(timer);
   }, [state.phase, state.dealerHand, dealerStepDelayMs]);
 
+  useEffect(() => {
+    const result = state.result;
+
+    if (state.phase !== 'round-over' || result === null) {
+      return;
+    }
+
+    if (recordedRound.current === state.roundId) {
+      return;
+    }
+
+    recordedRound.current = state.roundId;
+
+    setStats((previous) => {
+      const next = recordRound(previous, {
+        result,
+        playerScore: scoreHand(state.playerHand),
+        dealerScore: scoreHand(state.dealerHand),
+      });
+
+      saveStats(next);
+
+      return next;
+    });
+  }, [state.phase, state.result, state.roundId, state.playerHand, state.dealerHand]);
+
+  const resetStatistics = useCallback(() => {
+    setStats(resetStoredStats());
+  }, []);
+
   const playerScore = useMemo(
     () => scoreHand(state.playerHand),
     [state.playerHand],
@@ -78,11 +117,22 @@ export const GameProvider = ({
       state,
       playerScore,
       dealerScore,
+      stats,
       startRound,
       hit,
       stand,
+      resetStats: resetStatistics,
     }),
-    [state, playerScore, dealerScore, startRound, hit, stand],
+    [
+      state,
+      playerScore,
+      dealerScore,
+      stats,
+      startRound,
+      hit,
+      stand,
+      resetStatistics,
+    ],
   );
 
   return <GameContext value={value}>{children}</GameContext>;

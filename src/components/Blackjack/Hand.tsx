@@ -34,9 +34,10 @@ export const Hand = ({ title, cards, hiddenIndex, active = false }: HandProps) =
         ) : (
           cards.map((card, index) => (
             <PlayingCard
-              key={card.id}
+              key={`${card.id}-${index === hiddenIndex ? 'hidden' : 'visible'}`}
               card={card}
               hidden={index === hiddenIndex}
+              dealDelayMs={Math.min(index, 6) * 70}
             />
           ))
         )}

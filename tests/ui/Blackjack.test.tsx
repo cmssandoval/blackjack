@@ -1,58 +1,29 @@
-import { fireEvent, render, screen } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { fireEvent, screen } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
 import type { GameContextValue } from '@/contexts/GameContext';
-import { GameContext } from '@/contexts/GameContext';
 import type { GameState } from '@/types/blackjack';
-import { scoreHand } from '@/utils/blackjack/score';
 import { Blackjack } from '@/views/Blackjack';
 import { card } from '../helpers/cards';
-
-const idleState: GameState = {
-  phase: 'idle',
-  roundId: 0,
-  deck: [],
-  playerHand: [],
-  dealerHand: [],
-  dealerHoleRevealed: false,
-  result: null,
-};
+import {
+  idleGameState,
+  makeGameValue,
+  renderWithGame,
+} from '../helpers/gameContext';
 
 const playerTurnState: GameState = {
-  ...idleState,
+  ...idleGameState,
   phase: 'player-turn',
   roundId: 1,
   playerHand: [card('10', 'S'), card('8', 'H')],
   dealerHand: [card('9', 'S'), card('7', 'C')],
 };
 
-const makeValue = (
-  overrides: Partial<GameContextValue> = {},
-): GameContextValue => {
-  const state = overrides.state ?? idleState;
-
-  return {
-    state,
-    playerScore: scoreHand(state.playerHand),
-    dealerScore: scoreHand(
-      state.dealerHoleRevealed ? state.dealerHand : state.dealerHand.slice(0, 1),
-    ),
-    startRound: vi.fn(),
-    hit: vi.fn(),
-    stand: vi.fn(),
-    ...overrides,
-  };
-};
-
 const renderGame = (value: GameContextValue) =>
-  render(
-    <GameContext value={value}>
-      <Blackjack />
-    </GameContext>,
-  );
+  renderWithGame(<Blackjack />, value);
 
 describe('Blackjack view', () => {
   it('starts idle with only Nuevo Juego enabled', () => {
-    renderGame(makeValue());
+    renderGame(makeGameValue());
 
     expect(
       screen.getByRole('heading', { name: /blackjack/i }),
@@ -65,7 +36,7 @@ describe('Blackjack view', () => {
   });
 
   it('shows both hands and hides the dealer hole card on the player turn', () => {
-    renderGame(makeValue({ state: playerTurnState }));
+    renderGame(makeGameValue({ state: playerTurnState }));
 
     expect(
       screen.getByRole('img', { name: '10 de espadas' }),
@@ -89,7 +60,7 @@ describe('Blackjack view', () => {
 
   it('reveals the hole card once the dealer turn starts', () => {
     renderGame(
-      makeValue({
+      makeGameValue({
         state: { ...playerTurnState, dealerHoleRevealed: true },
       }),
     );
@@ -105,7 +76,7 @@ describe('Blackjack view', () => {
 
   it('shows the result and disables actions when the round is over', () => {
     renderGame(
-      makeValue({
+      makeGameValue({
         state: {
           ...playerTurnState,
           phase: 'round-over',
@@ -122,7 +93,7 @@ describe('Blackjack view', () => {
   });
 
   it('calls the game actions from the controls', () => {
-    const value = makeValue({ state: playerTurnState });
+    const value = makeGameValue({ state: playerTurnState });
 
     renderGame(value);
 

@@ -60,3 +60,22 @@ export interface RoundResult {
 
 /** Fase actual de la partida. */
 export type GamePhase = 'idle' | 'player-turn' | 'dealer-turn' | 'round-over';
+
+export interface GameState {
+  readonly phase: GamePhase;
+  /** Número de ronda; se incrementa al repartir. */
+  readonly roundId: number;
+  readonly deck: readonly Card[];
+  readonly playerHand: readonly Card[];
+  readonly dealerHand: readonly Card[];
+  /** La carta oculta de la banca se muestra al terminar el turno del jugador. */
+  readonly dealerHoleRevealed: boolean;
+  readonly result: RoundResult | null;
+}
+
+export type GameAction =
+  | { readonly type: 'start-round'; readonly deck: readonly Card[] }
+  | { readonly type: 'hit' }
+  | { readonly type: 'stand' }
+  | { readonly type: 'dealer-draw' }
+  | { readonly type: 'finish-round' };

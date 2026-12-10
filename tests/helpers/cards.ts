@@ -1,4 +1,5 @@
 import type { Card, CardId, Rank, Suit } from '@/types/blackjack';
+import { createDeck } from '@/utils/blackjack/deck';
 
 /** Construye una carta de test con palo por defecto. */
 export const card = (rank: Rank, suit: Suit = 'S'): Card => ({
@@ -9,6 +10,16 @@ export const card = (rank: Rank, suit: Suit = 'S'): Card => ({
 
 /** Construye una mano de test a partir de sus rangos. */
 export const hand = (...ranks: Rank[]): Card[] => ranks.map((rank) => card(rank));
+
+/**
+ * Coloca estas cartas al frente de un mazo completo, sin duplicar ids.
+ * El reparto toma desde el inicio del arreglo.
+ */
+export const deckStartingWith = (...cards: Card[]): Card[] => {
+  const used = new Set(cards.map((item) => item.id));
+
+  return [...cards, ...createDeck().filter((item) => !used.has(item.id))];
+};
 
 /** RNG determinista (xorshift32) para pruebas de barajado. */
 export const createSeededRandom = (seed: number): (() => number) => {

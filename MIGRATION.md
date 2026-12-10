@@ -2,10 +2,13 @@
 
 > Contrato de la Fase 0. Congela reglas, alcance, decisiones y criterios de aceptación antes de escribir código de producción.
 
-- **Estado:** Fase 0 en curso
+- **Estado:** Fase 1 completada; Fase 2 pendiente
 - **Rama de integración:** `develop`
+- **Rama de trabajo actual:** `refactor/01-scaffold` (Fase 1, local, sin push)
 - **Rama estable y de deploy:** `main`
-- **Versión legado respaldada:** tag `v1.0.0-legacy`
+- **Versión legado respaldada:** tag `v1.0.0-legacy` (local y remoto)
+- **Contrato:** commit `73162ce`; cierre Fase 0: `7939e9e`
+- **Fase 1:** commits `72bae17` y `272318b`
 - **Última actualización:** 2026-12-10
 
 ## 1. Contexto
@@ -257,11 +260,32 @@ Estos casos deben quedar cubiertos por tests en las fases 2 a 5.
 - [x] Set de estadísticas aprobado, con reset y confirmación estricta.
 - [x] Dirección visual aprobada: estética actual mejorada y pulida.
 - [x] `strict: true` y CI en pull requests hacia `develop`/`main` y push a `main`.
-- [ ] Rama `develop` creada desde `main`.
-- [ ] Tag `v1.0.0-legacy` sobre el estado actual.
-- [ ] `MIGRATION.md` commiteado en `develop`.
-- [ ] Sin código de producción modificado en esta fase.
+- [x] Rama `develop` creada desde `main` y publicada en `origin`.
+- [x] Tag `v1.0.0-legacy` creado sobre el estado actual y publicado en `origin`.
+- [x] `MIGRATION.md` commiteado en `develop` (`73162ce`).
+- [x] Sin código de producción modificado en esta fase.
 
 ## 11. Decisiones abiertas
 
 Ninguna. La configuración S17/H17 se resuelve a nivel de código en `src/config/gameRules.ts`; si más adelante se quiere exponer en la interfaz, se tratará como una fase nueva.
+
+## 12. Bitácora de avance
+
+| Fecha | Fase | Cambio | Evidencia |
+|---|---|---|---|
+| 2026-12-10 | 0 | Contrato congelado y línea base creada | Tag `v1.0.0-legacy`; rama `develop`; commits `73162ce` y `7939e9e` |
+| 2026-12-10 | 1 | Scaffold React + TS + Tailwind + Lucide, tests y CI | Commits `72bae17` y `272318b`; gates lint/typecheck/test/build en verde |
+
+### Fase 1 — Scaffold (completada)
+
+- [x] React 19 + TypeScript 6 con `strict: true` + Vite 8.
+- [x] Tailwind CSS 4 + Lucide React.
+- [x] ESLint 10 + TypeScript ESLint + Vitest 5 + React Testing Library + jsdom.
+- [x] Alias `@`, `base: '/blackjack/'` y scripts `lint`, `typecheck`, `test`, `build`.
+- [x] CI en pull requests a `develop`/`main` y push a `main`, con Node 26.
+- [x] Gates en verde: lint, typecheck, tests con cobertura y build.
+- [x] Sin lógica de juego.
+
+### Próximo paso
+
+**Fase 2 — Dominio puro.** Crear `types/blackjack.ts`, `config/gameRules.ts` y `utils/blackjack/{deck,score,rules}.ts`. Implementar mazo de 52 cartas, Fisher-Yates con RNG inyectable, puntaje soft/hard, natural, bust, política S17/H17, peek y resolución. Tests unitarios sin React ni DOM. Gate: dominio cubierto y sin imports de React/DOM.

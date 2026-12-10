@@ -2,11 +2,13 @@
 
 > Contrato de la Fase 0. Congela reglas, alcance, decisiones y criterios de aceptación antes de escribir código de producción.
 
-- **Estado:** Fase 0 completada; Fase 1 pendiente
+- **Estado:** Fase 1 completada; Fase 2 pendiente
 - **Rama de integración:** `develop`
+- **Rama de trabajo actual:** `refactor/01-scaffold` (Fase 1, local, sin push)
 - **Rama estable y de deploy:** `main`
 - **Versión legado respaldada:** tag `v1.0.0-legacy` (local y remoto)
-- **Contrato:** commit `73162ce` en `develop`
+- **Contrato:** commit `73162ce`; cierre Fase 0: `7939e9e`
+- **Fase 1:** commits `72bae17` y `272318b`
 - **Última actualización:** 2026-12-10
 
 ## 1. Contexto
@@ -271,8 +273,19 @@ Ninguna. La configuración S17/H17 se resuelve a nivel de código en `src/config
 
 | Fecha | Fase | Cambio | Evidencia |
 |---|---|---|---|
-| 2026-12-10 | 0 | Contrato congelado y línea base creada | Tag `v1.0.0-legacy`; rama `develop`; commit `73162ce` |
+| 2026-12-10 | 0 | Contrato congelado y línea base creada | Tag `v1.0.0-legacy`; rama `develop`; commits `73162ce` y `7939e9e` |
+| 2026-12-10 | 1 | Scaffold React + TS + Tailwind + Lucide, tests y CI | Commits `72bae17` y `272318b`; gates lint/typecheck/test/build en verde |
+
+### Fase 1 — Scaffold (completada)
+
+- [x] React 19 + TypeScript 6 con `strict: true` + Vite 8.
+- [x] Tailwind CSS 4 + Lucide React.
+- [x] ESLint 10 + TypeScript ESLint + Vitest 5 + React Testing Library + jsdom.
+- [x] Alias `@`, `base: '/blackjack/'` y scripts `lint`, `typecheck`, `test`, `build`.
+- [x] CI en pull requests a `develop`/`main` y push a `main`, con Node 26.
+- [x] Gates en verde: lint, typecheck, tests con cobertura y build.
+- [x] Sin lógica de juego.
 
 ### Próximo paso
 
-**Fase 1 — Scaffold y tooling.** Montar React + TypeScript + Vite + Tailwind 4 + Lucide, Vitest/RTL, ESLint, alias `@`, `base: '/blackjack/'`, `strict: true`, scripts de calidad y CI en pull requests hacia `develop`/`main` y push a `main`. Gate: `lint`, `typecheck`, `test` y `build` en verde, sin lógica de juego.
+**Fase 2 — Dominio puro.** Crear `types/blackjack.ts`, `config/gameRules.ts` y `utils/blackjack/{deck,score,rules}.ts`. Implementar mazo de 52 cartas, Fisher-Yates con RNG inyectable, puntaje soft/hard, natural, bust, política S17/H17, peek y resolución. Tests unitarios sin React ni DOM. Gate: dominio cubierto y sin imports de React/DOM.

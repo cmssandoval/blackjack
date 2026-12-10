@@ -2,9 +2,9 @@
 
 > Contrato de la Fase 0. Congela reglas, alcance, decisiones y criterios de aceptación antes de escribir código de producción.
 
-- **Estado:** Fase 4 integrada en `develop`; Fase 5 pendiente
+- **Estado:** Fase 5 completada en rama local; PR pendiente
 - **Rama de integración:** `develop`
-- **Rama de trabajo actual:** `develop`
+- **Rama de trabajo actual:** `feat/05-polish-stats` (Fase 5, local, sin push)
 - **Rama estable y de deploy:** `main`
 - **Versión legado respaldada:** tag `v1.0.0-legacy` (local y remoto)
 - **Contrato:** commit `73162ce`; cierre Fase 0: `7939e9e`
@@ -12,6 +12,7 @@
 - **Fase 2:** commits `a66f886`, `b268ff9`, `4d642be` y `49e5e6b`; PR #2; merge `eb40713`
 - **Fase 3:** commits `4b7d06d`, `82ad6bf` y `809ab4c`; PR #3; merge `6668f8a`
 - **Fase 4:** commits `ceef934`, `f5af358` y `c2814fb`; PR #4; merge `198ea1a`
+- **Fase 5:** commits `802850a`, `34b6468` y `8aafa5e`
 - **Última actualización:** 2026-12-10
 
 ## 1. Contexto
@@ -40,7 +41,7 @@ El enfoque elegido es **paridad + pulido**: misma idea de juego, reglas reales d
 | Ramas | `main` estable, `develop` integración, una rama por fase |
 | Idiomas | Código, commits y tests en inglés; UI, docs y mensajes en español |
 | Apuestas | Fuera de alcance: no hay fichas, dinero, pagos ni saldo |
-| Estadísticas | `localStorage` con esquema Zod y reset con confirmación estricta |
+| Estadísticas | `localStorage` con validación runtime manual y reset con confirmación estricta |
 
 ## 3. Reglas del juego
 
@@ -79,7 +80,7 @@ Estas reglas son el contrato funcional de la v2.0.0. Cualquier cambio requiere a
 
 ## 4. Estadísticas
 
-Se guardan en `localStorage` bajo la clave `blackjack.stats.v1`, con validación Zod y fallback seguro a estadísticas vacías si el dato está corrupto o es incompatible.
+Se guardan en `localStorage` bajo la clave `blackjack.stats.v1`, con validación runtime manual y fallback seguro a estadísticas vacías si el dato está corrupto o es incompatible. Se descartó Zod: el esquema es plano y pequeño, y un guard propio evita una dependencia; se reevaluará si el esquema crece o requiere migraciones.
 
 | Campo | Tipo | Descripción |
 |---|---|---|
@@ -147,7 +148,7 @@ src/
     GameContext.ts         # contexto + hook useGame con guard
     GameProvider.tsx       # provider y efectos del turno de la banca
   schemas/
-    stats.ts               # esquema Zod y tipo inferido
+    stats.ts               # tipo, validación runtime y fallback
   types/
     blackjack.ts           # Card, Suit, Rank, Hand, GameState, GameAction
   utils/
@@ -282,6 +283,7 @@ Ninguna. La configuración S17/H17 se resuelve a nivel de código en `src/config
 | 2026-12-10 | 2 | Dominio puro de mazo, puntaje, reglas y resolución | Commits `a66f886`, `b268ff9`, `4d642be` y `49e5e6b`; PR #2; merge `eb40713`; CI en verde (19s) |
 | 2026-12-10 | 3 | Reducer de ronda, contexto y turno de banca | Commits `4b7d06d`, `82ad6bf` y `809ab4c`; PR #3; merge `6668f8a`; CI en verde (17s) |
 | 2026-12-10 | 4 | Interfaz jugable con Tailwind, Lucide y accesibilidad | Commits `ceef934`, `f5af358` y `c2814fb`; PR #4; merge `198ea1a`; CI en verde (27s) |
+| 2026-12-10 | 5 | Resultado, animaciones y estadísticas persistentes | Commits `802850a`, `34b6468` y `8aafa5e`; 136 tests; cobertura 99.35% |
 
 ### Fase 1 — Scaffold (completada)
 
@@ -323,6 +325,17 @@ Ninguna. La configuración S17/H17 se resuelve a nivel de código en `src/config
 - [x] 95 tests; cobertura 99.5%.
 - [x] Gates en verde: lint, typecheck, tests con cobertura y build.
 
+### Fase 5 — Resultado y estadísticas (completada)
+
+- [x] `Stats` y validación runtime manual en `src/schemas/stats.ts`; sin Zod por decisión documentada.
+- [x] `loadStats`, `saveStats`, `resetStats` y `recordRound` en `src/utils/stats.ts` con clave `blackjack.stats.v1`.
+- [x] Registro único por `roundId` en `GameProvider`, persistencia y exposición de `stats`/`resetStats`.
+- [x] `ResultDialog` accesible con foco inicial, Escape y bloqueo del scroll de fondo.
+- [x] `StatsPanel` con 10 contadores, % de victorias y racha; `ResetStatsDialog` exige `REINICIAR`.
+- [x] Animación de reparto/revelado con `prefers-reduced-motion`.
+- [x] 136 tests; cobertura 99.35%.
+- [x] Gates en verde: lint, typecheck, tests con cobertura y build.
+
 ### Próximo paso
 
-**Fase 5 — Resultado y estadísticas.** Crear `ResultDialog`, `StatsPanel`, `ResetStatsDialog`, `schemas/stats.ts` con Zod y `utils/stats.ts` con la clave `blackjack.stats.v1`. Contabilizar cada ronda una sola vez, persistir con fallback seguro y exigir `REINICIAR` para borrar. Añadir animación breve de reparto/revelado respetando `prefers-reduced-motion`. Tests de persistencia, storage corrupto y flujo de reset. Gate: persistencia y UX cerradas.
+**Fase 6 — Limpieza.** Eliminar el legado (`src/blackjack/**`, `src/main.js`, `src/style.css`, `docs/`), retirar `underscore` y cualquier dependencia muerta, consolidar los assets de cartas (se evalúa `public/cartas` frente a `src/assets`) y actualizar README/configuración de deploy. Tests de regresión deben seguir en verde sin tocar el comportamiento del juego. Gate: sin código ni dependencias muertas y build reproducible desde `dist/`.

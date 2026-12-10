@@ -1,0 +1,267 @@
+# Migración de Blackjack a React + TypeScript
+
+> Contrato de la Fase 0. Congela reglas, alcance, decisiones y criterios de aceptación antes de escribir código de producción.
+
+- **Estado:** Fase 0 en curso
+- **Rama de integración:** `develop`
+- **Rama estable y de deploy:** `main`
+- **Versión legado respaldada:** tag `v1.0.0-legacy`
+- **Última actualización:** 2026-12-10
+
+## 1. Contexto
+
+El proyecto actual es un juego de Blackjack para un solo jugador contra la banca, escrito en JavaScript vanilla con Vite. La lógica está modularizada en `src/blackjack/usecases/`, manipula el DOM directamente y usa Bootstrap y Bootstrap Icons por CDN, además de Underscore para barajar.
+
+La migración busca conservar la esencia del juego y mejorar las fallas actuales: reglas incompletas, estado frágil, resultados con `alert`, accesibilidad limitada y un builds ambiguas duplicadas entre `dist/` y `docs/`.
+
+El enfoque elegido es **paridad + pulido**: misma idea de juego, reglas reales de Blackjack sin apuestas y una experiencia más clara, accesible y mantenible.
+
+## 2. Decisiones congeladas
+
+| Tema | Decisión |
+|---|---|
+| Enfoque | Paridad funcional con pulido de UX, calidad y accesibilidad |
+| Stack | React 19 + TypeScript + Vite |
+| Estilos | Tailwind CSS 4 con `@tailwindcss/vite`; CSS mínimo para cartas y animaciones |
+| Iconos | `lucide-react`; se elimina Bootstrap Icons |
+| Estado | `useReducer` + Context; sin router, Zustand, Redux ni React Query |
+| Dominio | Funciones puras en `src/utils/blackjack/`, sin React ni DOM |
+| Testing | Vitest + React Testing Library + jsdom |
+| TypeScript | `strict: true` desde la Fase 1 |
+| Deploy | GitHub Pages desde `dist/`, con `base: '/blackjack/'` |
+| Directorio `docs/` | Obsoleto; se elimina en la Fase 6 |
+| CI | Pull requests hacia `develop` y `main`; push a `main` |
+| Ramas | `main` estable, `develop` integración, una rama por fase |
+| Idiomas | Código, commits y tests en inglés; UI, docs y mensajes en español |
+| Apuestas | Fuera de alcance: no hay fichas, dinero, pagos ni saldo |
+| Estadísticas | `localStorage` con esquema Zod y reset con confirmación estricta |
+
+## 3. Reglas del juego
+
+Estas reglas son el contrato funcional de la v2.0.0. Cualquier cambio requiere actualizar este documento y sus tests.
+
+| Regla | Definición |
+|---|---|
+| Mazo | 1 baraja de 52 cartas |
+| Barajado | Al inicio de cada ronda; si el mazo se agota, se crea y baraja uno nuevo |
+| Reparto | 2 cartas al jugador y 2 a la banca; una de la banca queda oculta |
+| Valores | 2-10 nominal; J, Q y K valen 10 |
+| Ases | 11 o 1 según convenga; se elige el mayor total que no supere 21 |
+| Mano blanda | Contiene un As contado como 11 sin pasarse |
+| Blackjack natural | As + carta de valor 10 en las dos primeras cartas |
+| Banca | Pide hasta 17 y se planta; por defecto **S17** (se planta en soft 17) |
+| S17/H17 | Configurable a nivel de código en `src/config/gameRules.ts`; no se expone como ajuste de UI en v2.0.0 |
+| Peek | Si la carta visible de la banca es As o valor 10, revisa si tiene blackjack antes de que el jugador actúe |
+| Natural de la banca | Si hay peek y la banca tiene natural, la ronda termina: gana la banca salvo que el jugador también tenga natural, en cuyo caso es empate |
+| Natural del jugador | Si la banca no tiene natural, el jugador gana de inmediato y la banca no pide cartas |
+| Acciones | Pedir carta y plantarse; plantarse automáticamente al llegar a 21 |
+| Jugador pasado | Si supera 21, pierde de inmediato y la banca no necesita jugar |
+| Banca pasada | Si supera 21, gana el jugador |
+| Comparación | Si nadie se pasa, gana el total mayor; totales iguales son empate |
+| Inicio de ronda | Manual: la mesa inicia vacía y se reparte al pulsar **Nuevo Juego** |
+| Fin de ronda | Se muestra el resultado y se requiere **Nuevo Juego** para la siguiente |
+| Puntaje de la banca | Muestra solo las cartas visibles hasta que se revela la carta oculta |
+
+### Fuera de alcance
+
+- Split, double down, insurance y surrender.
+- Apuestas, fichas, pagos, saldo o economía.
+- Multijugador, torneos o ranking online.
+- Backend, autenticación o base de datos.
+- Sonidos y música.
+- Ajustes de reglas desde la interfaz.
+
+## 4. Estadísticas
+
+Se guardan en `localStorage` bajo la clave `blackjack.stats.v1`, con validación Zod y fallback seguro a estadísticas vacías si el dato está corrupto o es incompatible.
+
+| Campo | Tipo | Descripción |
+|---|---|---|
+| `roundsPlayed` | number | Rondas completadas |
+| `wins` | number | Victorias del jugador |
+| `losses` | number | Derrotas del jugador |
+| `pushes` | number | Empates |
+| `currentStreak` | number | Victorias consecutivas actuales; se reinicia con derrota o empate |
+| `bestStreak` | number | Mejor racha de victorias consecutivas |
+| `playerBlackjacks` | number | Blackjacks naturales del jugador |
+| `playerBusts` | number | Veces que el jugador superó 21 |
+| `dealerBusts` | number | Veces que la banca superó 21 |
+
+- El porcentaje de victorias se calcula al mostrar (`wins / roundsPlayed`), no se persiste.
+- Solo se contabilizan rondas terminadas; una ronda no puede contar dos veces.
+- **Reset estricto:** modal que exige escribir `REINICIAR`; el botón de confirmación permanece deshabilitado hasta que el texto coincida exactamente.
+- El reset borra únicamente las estadísticas, no las preferencias visuales.
+
+## 5. Dirección visual
+
+Se mantiene la identidad de mesa clásica y se pule:
+
+- Verde fieltro profundo con gradiente sutil, en lugar del verde plano actual.
+- Acentos crema y dorado; texto principal claro sobre la mesa.
+- Encabezado y pie oscuros, integrados con la mesa.
+- Cartas blancas con sombra suave y apilado responsive.
+- Tipografía del sistema, sin fuentes externas; título con peso alto y buen contraste.
+- Animación breve de reparto y revelado; respeta `prefers-reduced-motion`.
+- Sin Bootstrap ni clases de Bootstrap.
+
+Tokens iniciales sugeridos en `src/index.css`:
+
+```css
+--color-felt: #14532d;
+--color-felt-dark: #0f3d2a;
+--color-cream: #f8f1df;
+--color-gold: #d4af37;
+--color-ink: #10231a;
+--color-danger: #b91c1c;
+```
+
+La estética final se valida en la Fase 4 y se ajusta en la Fase 5.
+
+## 6. Arquitectura objetivo
+
+```text
+src/
+  main.tsx
+  App.tsx
+  index.css
+  assets/cards/            # 52 cartas + reverso, importadas por Vite
+  components/
+    Blackjack/
+      Table.tsx
+      Hand.tsx
+      PlayingCard.tsx
+      Scoreboard.tsx
+      Controls.tsx
+      ResultDialog.tsx
+      StatsPanel.tsx
+      ResetStatsDialog.tsx
+  config/
+    gameRules.ts           # S17/H17, mazos, peek, límites
+  contexts/
+    GameContext.ts         # contexto + hook useGame con guard
+    GameProvider.tsx       # provider y efectos del turno de la banca
+  schemas/
+    stats.ts               # esquema Zod y tipo inferido
+  types/
+    blackjack.ts           # Card, Suit, Rank, Hand, GameState, GameAction
+  utils/
+    blackjack/
+      deck.ts              # creación, Fisher-Yates, reparto
+      score.ts             # soft/hard, natural, bust
+      rules.ts             # política de banca, peek, resolución
+    stats.ts               # carga/guardado/reset con safeParse
+  views/
+    Blackjack.tsx
+tests/
+```
+
+Criterios de arquitectura:
+
+- El dominio no importa React ni toca el DOM.
+- El estado de la ronda vive en un reducer; los puntajes se derivan de las manos, nunca se acumulan a mano.
+- El turno de la banca se ejecuta con efectos y timers con cleanup, nunca dentro del reducer.
+- El contexto se divide en `GameContext.ts` + `GameProvider.tsx`, siguiendo el patrón de referencia de TypeScript.
+- No se agrega router: hay una sola vista.
+
+## 7. Estrategia de ramas, commits y CI
+
+### Ramas
+
+- `main`: versión estable y deploy.
+- `develop`: integración de la migración.
+- Una rama por fase: `refactor/01-scaffold`, `refactor/02-domain`, `refactor/03-state`, `feat/04-ui`, `feat/05-polish-stats`, `chore/06-cleanup`, `release/v2.0.0`.
+- Cada fase entra a `develop` mediante PR; al final, PR `develop -> main`.
+
+### Commits
+
+Commits convencionales, atómicos y con scope:
+
+```text
+chore(tooling): scaffold React TypeScript app with Vite
+feat(domain): implement deck creation and shuffle
+feat(domain): score hands with soft aces
+feat(game): add reducer and initial deal
+feat(ui): build table layout and controls
+test(game): cover blackjack and bust transitions
+docs: update README for React migration
+ci: run lint, tests and build on pull requests
+```
+
+No se mezcla refactor, feature, tests y docs en el mismo commit.
+
+### Calidad antes de cada PR
+
+```text
+npm run lint
+npm run typecheck
+npm run test -- --run --coverage
+npm run build
+```
+
+### CI
+
+Disparadores para evitar el consumo excesivo de GitHub Actions:
+
+```yaml
+on:
+  pull_request:
+    branches: [develop, main]
+  push:
+    branches: [main]
+```
+
+Pasos: instalar dependencias con caché, lint, typecheck, tests con cobertura y build. Node 22 y `npm ci`.
+
+### Deploy
+
+- Se construye con `npm run build` y se publica desde `dist/` con `gh-pages -d dist`.
+- `vite.config.ts` mantiene `base: '/blackjack/'`.
+- `docs/` no se usa para deploy y se elimina en la Fase 6.
+- No hay rutas del cliente, así que no se necesita fallback de SPA.
+
+## 8. Fases
+
+| Fase | Rama | Entregable | Gate |
+|---|---|---|---|
+| 0 | `refactor/00-baseline` | Reglas, alcance, decisiones y línea base | Contrato aprobado y documentado |
+| 1 | `refactor/01-scaffold` | React + TS + Tailwind + Lucide + tooling + CI | Lint, typecheck, test y build en verde |
+| 2 | `refactor/02-domain` | Dominio puro y tests | Reglas cubiertas sin React/DOM |
+| 3 | `refactor/03-state` | Reducer, Provider y turno de banca | Ronda completa simulada sin DOM |
+| 4 | `feat/04-ui` | Interfaz, cartas, controles y accesibilidad | Juego jugable y testeado |
+| 5 | `feat/05-polish-stats` | Resultado final, animaciones y estadísticas | Persistencia y UX cerradas |
+| 6 | `chore/06-cleanup` | Borrar legado, duplicados y actualizar docs | Sin código ni dependencias muertas |
+| 7 | `release/v2.0.0` | Merge a `main`, deploy y tag | Demo verificada en Pages |
+
+## 9. Checklist de regresión del código actual
+
+Estos casos deben quedar cubiertos por tests en las fases 2 a 5.
+
+| # | Problema actual | Evidencia | Comportamiento esperado |
+|---|---|---|---|
+| 1 | **Detener** antes de pedir carta rompe la ronda | `EventHandler.js:14` inicializa `puntosMinimos = 0`; `TurnoComputadora.js:14` lanza error si es falsy | Detener debe revelar y jugar el turno de la banca con las manos iniciales |
+| 2 | **Nuevo Juego** conserva el puntaje anterior | `InicializarJuego.js` no reinicia `puntosMinimos`; lo devuelve sin cambios | Cada ronda parte de un estado limpio |
+| 3 | Los ases valen siempre 11 | `ValorCarta.js:8-10`; `AcumularPuntos.js:13` | As vale 11 o 1 según convenga (soft/hard) |
+| 4 | La banca persigue al jugador en vez de pedir hasta 17 | `TurnoComputadora.js:30` | Banca pide hasta 17; S17 por defecto |
+| 5 | Llamada automática con `dataState` obsoleto | `TurnoJugador.js:26,31` pasa `dataState` sin los puntos ni el mazo actualizados; la mutación compartida lo enmascara | Transiciones inmutables y sin estado obsoleto |
+| 6 | Resultado con `alert` y `setTimeout` | `DeterminarGanador.js:9-23` | Resultado en UI, sin alerts ni timers frágiles |
+| 7 | No hay reparto inicial, carta oculta, natural ni peek | El flujo actual empieza con 0 cartas y pide de a una | Reparto 2+2, carta oculta, natural y peek |
+| 8 | `docs/` apunta a `/blackjack-vite/` | `docs/index.html:10-11` vs `vite.config.js:4` | Deploy único desde `dist/` con base `/blackjack/` |
+| 9 | Bootstrap y Bootstrap Icons por CDN; Underscore completo | `index.html:20-29,89`; `CrearDeck.js:1` | Tailwind + Lucide + Fisher-Yates local |
+| 10 | No hay favicon real | `index.html:12` referencia `/favicon.ico`; `public/` solo contiene `cartas/` | Favicon propio y metadatos correctos |
+| 11 | Accesibilidad insuficiente | Sin `alt`, `aria-live`, foco visible ni estados de botones | UI accesible y testeada |
+| 12 | No hay estadísticas ni persistencia | No existe | Panel con `localStorage` validado y reset estricto |
+
+## 10. Criterios de aceptación de la Fase 0
+
+- [x] Reglas aprobadas: S17 configurable, 1 baraja y peek.
+- [x] Set de estadísticas aprobado, con reset y confirmación estricta.
+- [x] Dirección visual aprobada: estética actual mejorada y pulida.
+- [x] `strict: true` y CI en pull requests hacia `develop`/`main` y push a `main`.
+- [ ] Rama `develop` creada desde `main`.
+- [ ] Tag `v1.0.0-legacy` sobre el estado actual.
+- [ ] `MIGRATION.md` commiteado en `develop`.
+- [ ] Sin código de producción modificado en esta fase.
+
+## 11. Decisiones abiertas
+
+Ninguna. La configuración S17/H17 se resuelve a nivel de código en `src/config/gameRules.ts`; si más adelante se quiere exponer en la interfaz, se tratará como una fase nueva.

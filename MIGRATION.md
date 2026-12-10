@@ -2,15 +2,16 @@
 
 > Contrato de la Fase 0. Congela reglas, alcance, decisiones y criterios de aceptación antes de escribir código de producción.
 
-- **Estado:** Fase 3 integrada en `develop`; Fase 4 pendiente
+- **Estado:** Fase 4 completada en rama local; PR pendiente
 - **Rama de integración:** `develop`
-- **Rama de trabajo actual:** `develop`
+- **Rama de trabajo actual:** `feat/04-ui` (Fase 4, local, sin push)
 - **Rama estable y de deploy:** `main`
 - **Versión legado respaldada:** tag `v1.0.0-legacy` (local y remoto)
 - **Contrato:** commit `73162ce`; cierre Fase 0: `7939e9e`
 - **Fase 1:** commits `72bae17`, `272318b` y `2d3c435`; PR #1; merge `2ae4855`
 - **Fase 2:** commits `a66f886`, `b268ff9`, `4d642be` y `49e5e6b`; PR #2; merge `eb40713`
 - **Fase 3:** commits `4b7d06d`, `82ad6bf` y `809ab4c`; PR #3; merge `6668f8a`
+- **Fase 4:** commits `ceef934` y `f5af358`
 - **Última actualización:** 2026-12-10
 
 ## 1. Contexto
@@ -166,6 +167,7 @@ Criterios de arquitectura:
 - El estado de la ronda vive en un reducer; los puntajes se derivan de las manos, nunca se acumulan a mano.
 - El turno de la banca se ejecuta con efectos y timers con cleanup, nunca dentro del reducer.
 - El contexto se divide en `GameContext.ts` + `GameProvider.tsx`, siguiendo el patrón de referencia de TypeScript.
+- Las cartas se sirven desde `public/cartas` con `import.meta.env.BASE_URL` durante la migración; se evalúa moverlas a `src/assets` en la Fase 6.
 - No se agrega router: hay una sola vista.
 
 ## 7. Estrategia de ramas, commits y CI
@@ -279,6 +281,7 @@ Ninguna. La configuración S17/H17 se resuelve a nivel de código en `src/config
 | 2026-12-10 | 1 | Scaffold React + TS + Tailwind + Lucide, tests y CI | Commits `72bae17`, `272318b` y `2d3c435`; PR #1; merge `2ae4855`; CI en verde (28s) |
 | 2026-12-10 | 2 | Dominio puro de mazo, puntaje, reglas y resolución | Commits `a66f886`, `b268ff9`, `4d642be` y `49e5e6b`; PR #2; merge `eb40713`; CI en verde (19s) |
 | 2026-12-10 | 3 | Reducer de ronda, contexto y turno de banca | Commits `4b7d06d`, `82ad6bf` y `809ab4c`; PR #3; merge `6668f8a`; CI en verde (17s) |
+| 2026-12-10 | 4 | Interfaz jugable con Tailwind, Lucide y accesibilidad | Commits `ceef934` y `f5af358`; 95 tests; cobertura 99.5% |
 
 ### Fase 1 — Scaffold (completada)
 
@@ -310,6 +313,16 @@ Ninguna. La configuración S17/H17 se resuelve a nivel de código en `src/config
 - [x] 73 tests; cobertura 99.4%; sin estado obsoleto ni mutaciones.
 - [x] Gates en verde: lint, typecheck, tests con cobertura y build.
 
+### Fase 4 — Interfaz (completada)
+
+- [x] `PlayingCard`, `Hand`, `Scoreboard`, `Controls` y `Table` en `src/components/Blackjack/`.
+- [x] Cartas servidas desde `public/cartas` con `import.meta.env.BASE_URL` y reverso rojo.
+- [x] `GameProvider` montado en `App.tsx`; se reemplazó el placeholder.
+- [x] Mesa responsive con verde fieltro, crema y dorado; estados activos por turno.
+- [x] Accesibilidad: `role="status"` con `aria-live`, `alt` en español, foco visible y botones deshabilitados por fase.
+- [x] 95 tests; cobertura 99.5%.
+- [x] Gates en verde: lint, typecheck, tests con cobertura y build.
+
 ### Próximo paso
 
-**Fase 4 — Interfaz.** Crear `assets/cards` (o importar `public/cartas`), `components/Blackjack/{Table,Hand,PlayingCard,Scoreboard,Controls}.tsx` y montar `GameProvider` en `App.tsx`. Implementar mesa responsive, carta oculta, puntajes visibles, estados de botones y accesibilidad (roles, `aria-live`, foco, `alt`). Tests de interacción con React Testing Library. Gate: juego jugable de punta a punta y testeado.
+**Fase 5 — Resultado y estadísticas.** Crear `ResultDialog`, `StatsPanel`, `ResetStatsDialog`, `schemas/stats.ts` con Zod y `utils/stats.ts` con la clave `blackjack.stats.v1`. Contabilizar cada ronda una sola vez, persistir con fallback seguro y exigir `REINICIAR` para borrar. Añadir animación breve de reparto/revelado respetando `prefers-reduced-motion`. Tests de persistencia, storage corrupto y flujo de reset. Gate: persistencia y UX cerradas.

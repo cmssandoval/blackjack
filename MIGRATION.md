@@ -2,14 +2,14 @@
 
 > Contrato de la Fase 0. Congela reglas, alcance, decisiones y criterios de aceptación antes de escribir código de producción.
 
-- **Estado:** Fase 2 completada en rama local; PR pendiente
+- **Estado:** Fase 2 integrada en `develop`; Fase 3 pendiente
 - **Rama de integración:** `develop`
-- **Rama de trabajo actual:** `refactor/02-domain` (Fase 2, local, sin push)
+- **Rama de trabajo actual:** `develop`
 - **Rama estable y de deploy:** `main`
 - **Versión legado respaldada:** tag `v1.0.0-legacy` (local y remoto)
 - **Contrato:** commit `73162ce`; cierre Fase 0: `7939e9e`
 - **Fase 1:** commits `72bae17`, `272318b` y `2d3c435`; PR #1; merge `2ae4855`
-- **Fase 2:** commits `a66f886`, `b268ff9` y `4d642be`
+- **Fase 2:** commits `a66f886`, `b268ff9`, `4d642be` y `49e5e6b`; PR #2; merge `eb40713`
 - **Última actualización:** 2026-12-10
 
 ## 1. Contexto
@@ -276,7 +276,7 @@ Ninguna. La configuración S17/H17 se resuelve a nivel de código en `src/config
 |---|---|---|---|
 | 2026-12-10 | 0 | Contrato congelado y línea base creada | Tag `v1.0.0-legacy`; rama `develop`; commits `73162ce` y `7939e9e` |
 | 2026-12-10 | 1 | Scaffold React + TS + Tailwind + Lucide, tests y CI | Commits `72bae17`, `272318b` y `2d3c435`; PR #1; merge `2ae4855`; CI en verde (28s) |
-| 2026-12-10 | 2 | Dominio puro de mazo, puntaje, reglas y resolución | Commits `a66f886`, `b268ff9` y `4d642be`; 50 tests; cobertura 100% |
+| 2026-12-10 | 2 | Dominio puro de mazo, puntaje, reglas y resolución | Commits `a66f886`, `b268ff9`, `4d642be` y `49e5e6b`; PR #2; merge `eb40713`; CI en verde (19s) |
 
 ### Fase 1 — Scaffold (completada)
 

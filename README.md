@@ -6,7 +6,7 @@ Juego web de Blackjack para un jugador contra la banca, sin apuestas ni pagos. C
 
 ## Reglas
 
-- Una baraja de 52 cartas; se recicla cuando se agota.
+- Una baraja de 52 cartas; se recicla creando y barajando una nueva cuando se agota.
 - Reparto inicial de dos cartas por lado con una carta oculta de la banca.
 - La banca revisa su carta oculta si muestra un As o una carta de valor 10 (peek).
 - La banca se planta con 17 o más (S17 por defecto; H17 se configura en `src/config/gameRules.ts`).

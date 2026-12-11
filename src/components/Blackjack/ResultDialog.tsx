@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { Frown, Handshake, Trophy } from 'lucide-react';
 import { useGame } from '@/contexts/GameContext';
 import type { RoundWinner } from '@/types/blackjack';
 import { getGameStatus } from '@/utils/gameStatus';
+import { useModalDialog } from '@/hooks/useModalDialog';
 
 const TITLES: Record<RoundWinner, string> = {
   player: '¡Ganaste!',
@@ -20,35 +21,23 @@ export const ResultDialog = () => {
   const { state, startRound } = useGame();
   const [dismissedRound, setDismissedRound] = useState<number | null>(null);
   const primaryRef = useRef<HTMLButtonElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
   const result = state.result;
   const visible =
     state.phase === 'round-over' &&
     result !== null &&
     dismissedRound !== state.roundId;
+  const close = useCallback(
+    () => setDismissedRound(state.roundId),
+    [state.roundId],
+  );
 
-  useEffect(() => {
-    if (!visible) {
-      return;
-    }
-
-    primaryRef.current?.focus();
-
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        setDismissedRound(state.roundId);
-      }
-    };
-
-    window.addEventListener('keydown', onKeyDown);
-
-    return () => {
-      window.removeEventListener('keydown', onKeyDown);
-      document.body.style.overflow = previousOverflow;
-    };
-  }, [visible, state.roundId]);
+  useModalDialog({
+    active: visible,
+    containerRef: dialogRef,
+    initialFocusRef: primaryRef,
+    onEscape: close,
+  });
 
   if (!visible || result === null) {
     return null;
@@ -64,6 +53,7 @@ export const ResultDialog = () => {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4 backdrop-blur-sm">
       <div
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="result-title"

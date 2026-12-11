@@ -52,7 +52,7 @@ Estas reglas son el contrato funcional de la v2.0.0. Cualquier cambio requiere a
 | Regla | Definición |
 |---|---|
 | Mazo | 1 baraja de 52 cartas |
-| Barajado | Al inicio de cada ronda; si el mazo se agota, se crea y baraja uno nuevo |
+| Barajado | Al inicio de cada ronda; si el mazo se agota durante una ronda, se crea y baraja uno nuevo antes de pedir |
 | Reparto | 2 cartas al jugador y 2 a la banca; una de la banca queda oculta |
 | Valores | 2-10 nominal; J, Q y K valen 10 |
 | Ases | 11 o 1 según convenga; se elige el mayor total que no supere 21 |

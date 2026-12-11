@@ -2,9 +2,9 @@
 
 > Contrato de la Fase 0. Congela reglas, alcance, decisiones y criterios de aceptación antes de escribir código de producción.
 
-- **Estado:** Fase 6 completada en rama local; PR pendiente
+- **Estado:** Fase 6 integrada en `develop`; Fase 7 pendiente
 - **Rama de integración:** `develop`
-- **Rama de trabajo actual:** `chore/06-cleanup` (Fase 6, local, sin push)
+- **Rama de trabajo actual:** `develop`
 - **Rama estable y de deploy:** `main`
 - **Versión legado respaldada:** tag `v1.0.0-legacy` (local y remoto)
 - **Contrato:** commit `73162ce`; cierre Fase 0: `7939e9e`
@@ -13,7 +13,7 @@
 - **Fase 3:** commits `4b7d06d`, `82ad6bf` y `809ab4c`; PR #3; merge `6668f8a`
 - **Fase 4:** commits `ceef934`, `f5af358` y `c2814fb`; PR #4; merge `198ea1a`
 - **Fase 5:** commits `802850a`, `34b6468`, `8aafa5e` y `2a7a239`; PR #5; merge `7976c10`
-- **Fase 6:** commits `c9c13f3`, `0ce280b` y `b7675df`
+- **Fase 6:** commits `c9c13f3`, `0ce280b`, `b7675df` y `5158056`; PR #6; merge `9da69f3`
 - **Última actualización:** 2026-12-10
 
 ## 1. Contexto
@@ -285,7 +285,7 @@ Ninguna. La configuración S17/H17 se resuelve a nivel de código en `src/config
 | 2026-12-10 | 3 | Reducer de ronda, contexto y turno de banca | Commits `4b7d06d`, `82ad6bf` y `809ab4c`; PR #3; merge `6668f8a`; CI en verde (17s) |
 | 2026-12-10 | 4 | Interfaz jugable con Tailwind, Lucide y accesibilidad | Commits `ceef934`, `f5af358` y `c2814fb`; PR #4; merge `198ea1a`; CI en verde (27s) |
 | 2026-12-10 | 5 | Resultado, animaciones y estadísticas persistentes | Commits `802850a`, `34b6468`, `8aafa5e` y `2a7a239`; PR #5; merge `7976c10`; CI en verde (24s) |
-| 2026-12-10 | 6 | Limpieza del legado, dependencias y documentación | Commits `c9c13f3`, `0ce280b` y `b7675df`; 136 tests; cobertura 99.35% |
+| 2026-12-10 | 6 | Limpieza del legado, dependencias y documentación | Commits `c9c13f3`, `0ce280b`, `b7675df` y `5158056`; PR #6; merge `9da69f3`; CI en verde (28s) |
 
 ### Fase 1 — Scaffold (completada)
 

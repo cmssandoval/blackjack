@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Trash2 } from 'lucide-react';
 import { useModalDialog } from '@/hooks/useModalDialog';
 
@@ -24,7 +25,7 @@ export const ResetStatsDialog = ({
     onEscape: onCancel,
   });
 
-  return (
+  return createPortal(
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4 backdrop-blur-sm">
       <div
         ref={dialogRef}
@@ -83,6 +84,7 @@ export const ResetStatsDialog = ({
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 };

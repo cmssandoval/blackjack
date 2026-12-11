@@ -40,7 +40,7 @@ export const StatsPanel = () => {
   return (
     <section
       aria-labelledby="stats-title"
-      className="w-full rounded-3xl border border-cream/10 bg-felt-dark/40 p-5 backdrop-blur-sm sm:p-6"
+      className="w-full max-w-3xl rounded-3xl border border-cream/10 bg-felt-dark/40 p-4 shadow-xl shadow-black/30 backdrop-blur-sm sm:p-6"
     >
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div>

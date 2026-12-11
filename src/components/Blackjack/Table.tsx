@@ -27,10 +27,10 @@ export const Table = ({
     !state.dealerHoleRevealed && state.dealerHand.length > 1 ? 1 : undefined;
 
   return (
-    <section className="relative w-full max-w-3xl overflow-hidden rounded-[2rem] border border-cream/15 bg-felt/80 shadow-2xl shadow-black/50 backdrop-blur-sm">
+    <section className="relative w-full max-w-3xl overflow-hidden rounded-4xl border border-cream/15 bg-felt/80 shadow-2xl shadow-black/50 backdrop-blur-sm">
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(255,255,255,0.08),transparent_55%)]" />
 
-      <div className="relative space-y-6 p-5 sm:p-8 lg:space-y-3 lg:p-4">
+      <div className="relative space-y-6 p-4 sm:p-8 lg:space-y-3 lg:p-4">
         <header className="text-center">
           <div className="mb-2 flex items-center justify-center gap-2 text-gold lg:mb-1">
             <Spade aria-hidden="true" className="size-5" />

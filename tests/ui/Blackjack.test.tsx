@@ -59,6 +59,36 @@ describe('Blackjack view', () => {
     expect(screen.getByRole('status')).toHaveTextContent(/tu turno/i);
   });
 
+  it('renders the stats reset dialog in a body-level portal', () => {
+    const value = makeGameValue();
+
+    renderGame(value);
+    fireEvent.click(
+      screen.getByRole('button', { name: /reiniciar estadísticas/i }),
+    );
+
+    const dialog = screen.getByRole('dialog', {
+      name: /reiniciar estadísticas/i,
+    });
+    const confirmation = screen.getByRole('textbox', {
+      name: /escribe reiniciar para confirmar/i,
+    });
+    const confirmButton = screen.getByRole('button', {
+      name: /borrar estadísticas/i,
+    });
+
+    expect(dialog.parentElement?.parentElement).toBe(document.body);
+    expect(confirmation).toHaveFocus();
+    expect(confirmButton).toBeDisabled();
+
+    fireEvent.change(confirmation, { target: { value: 'REINICIAR' } });
+    expect(confirmButton).toBeEnabled();
+    fireEvent.click(confirmButton);
+
+    expect(value.resetStats).toHaveBeenCalledOnce();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
   it('reveals the hole card once the dealer turn starts', () => {
     renderGame(
       makeGameValue({

@@ -2,9 +2,9 @@
 
 > Contrato de la Fase 0. Congela reglas, alcance, decisiones y criterios de aceptación antes de escribir código de producción.
 
-- **Estado:** Fase 6 integrada en `develop`; Fase 7 pendiente
+- **Estado:** Fase 7 en curso; release v2.0.0 en rama local
 - **Rama de integración:** `develop`
-- **Rama de trabajo actual:** `develop`
+- **Rama de trabajo actual:** `release/v2.0.0`
 - **Rama estable y de deploy:** `main`
 - **Versión legado respaldada:** tag `v1.0.0-legacy` (local y remoto)
 - **Contrato:** commit `73162ce`; cierre Fase 0: `7939e9e`
@@ -14,6 +14,7 @@
 - **Fase 4:** commits `ceef934`, `f5af358` y `c2814fb`; PR #4; merge `198ea1a`
 - **Fase 5:** commits `802850a`, `34b6468`, `8aafa5e` y `2a7a239`; PR #5; merge `7976c10`
 - **Fase 6:** commits `c9c13f3`, `0ce280b`, `b7675df` y `5158056`; PR #6; merge `9da69f3`
+- **Fase 7:** release v2.0.0 en curso; tag pendiente
 - **Última actualización:** 2026-12-10
 
 ## 1. Contexto
@@ -36,7 +37,7 @@ El enfoque elegido es **paridad + pulido**: misma idea de juego, reglas reales d
 | Dominio | Funciones puras en `src/utils/blackjack/`, sin React ni DOM |
 | Testing | Vitest + React Testing Library + jsdom |
 | TypeScript | `strict: true` desde la Fase 1 |
-| Deploy | GitHub Pages desde `dist/`, con `base: '/blackjack/'` |
+| Deploy | GitHub Actions publica `dist/` en GitHub Pages, con `base: '/blackjack/'` |
 | Directorio `docs/` | Obsoleto; se elimina en la Fase 6 |
 | CI | Pull requests hacia `develop` y `main`; push a `main` |
 | Ramas | `main` estable, `develop` integración, una rama por fase |

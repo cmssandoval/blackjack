@@ -43,7 +43,6 @@ El borrado exige escribir `REINICIAR` en el diálogo de confirmación.
 | `npm run typecheck` | TypeScript en modo build, sin emitir |
 | `npm run test` | Vitest en modo watch |
 | `npm run test -- --run --coverage` | Suite completa con cobertura |
-| `npm run deploy` | Publica `dist/` en GitHub Pages |
 
 ## Estructura
 
@@ -80,6 +79,23 @@ npm run typecheck
 npm run test -- --run --coverage
 npm run build
 ```
+
+## Deploy
+
+La demo se publica automáticamente en GitHub Pages cuando `main` recibe un push:
+
+1. El job `quality` ejecuta lint, typecheck, tests y build.
+2. El job `deploy` compila `dist/` y lo publica como artefacto de Pages.
+3. GitHub Pages sirve el artefacto; no se publica desde una rama local.
+
+Para reproducirlo en otro repositorio:
+
+1. Agregar el job de deploy al workflow con `pages: write` e `id-token: write`, y el environment `github-pages`.
+2. Usar `actions/configure-pages`, `actions/upload-pages-artifact` con `path: dist` y `actions/deploy-pages`.
+3. En **Settings → Pages → Source**, seleccionar **GitHub Actions**.
+4. Hacer push a `main` y verificar el run y la URL publicada.
+
+La rama `gh-pages` ya no se usa.
 
 ## Accesibilidad
 

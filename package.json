@@ -1,5 +1,5 @@
 {
-  "name": "blackjack-vite",
+  "name": "blackjack",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -40,7 +40,6 @@
   "dependencies": {
     "lucide-react": "^1.89.0",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1",
-    "underscore": "^1.13.8"
+    "react-dom": "^19.3.1"
   }
 }

@@ -66,6 +66,7 @@ export const Table = ({
 
         <Controls
           phase={state.phase}
+          roundId={state.roundId}
           onStart={onStart}
           onHit={onHit}
           onStand={onStand}

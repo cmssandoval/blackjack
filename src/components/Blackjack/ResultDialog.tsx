@@ -18,7 +18,7 @@ const TITLE_STYLES: Record<RoundWinner, string> = {
 };
 
 export const ResultDialog = () => {
-  const { state, startRound } = useGame();
+  const { state, playerScore, dealerScore, startRound } = useGame();
   const [dismissedRound, setDismissedRound] = useState<number | null>(null);
   const primaryRef = useRef<HTMLButtonElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
@@ -57,7 +57,7 @@ export const ResultDialog = () => {
         role="dialog"
         aria-modal="true"
         aria-labelledby="result-title"
-        aria-describedby="result-message"
+        aria-describedby="result-message result-scores"
         className="w-full max-w-sm rounded-3xl border border-cream/15 bg-felt-dark p-6 text-center shadow-2xl shadow-black/60 sm:p-8"
       >
         <Icon
@@ -73,6 +73,25 @@ export const ResultDialog = () => {
         <p id="result-message" className="mt-3 text-sm text-cream/80">
           {getGameStatus(state)}
         </p>
+
+        <dl
+          id="result-scores"
+          className="mt-5 grid grid-cols-2 gap-3"
+          aria-label="Puntajes finales"
+        >
+          <div className="rounded-xl border border-cream/10 bg-black/10 px-3 py-2">
+            <dt className="text-xs text-cream/70">Tu puntaje</dt>
+            <dd className="mt-1 text-2xl font-bold tabular-nums text-cream">
+              {playerScore.total}
+            </dd>
+          </div>
+          <div className="rounded-xl border border-cream/10 bg-black/10 px-3 py-2">
+            <dt className="text-xs text-cream/70">Puntaje de la banca</dt>
+            <dd className="mt-1 text-2xl font-bold tabular-nums text-cream">
+              {dealerScore.total}
+            </dd>
+          </div>
+        </dl>
 
         <div className="mt-6 flex flex-col gap-3">
           <button

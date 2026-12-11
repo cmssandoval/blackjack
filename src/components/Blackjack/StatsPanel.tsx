@@ -61,7 +61,7 @@ export const StatsPanel = () => {
         </button>
       </header>
 
-      <dl className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
+      <dl className="mt-4 grid grid-cols-2 gap-2">
         {items.map((item) => (
           <div
             key={item.label}

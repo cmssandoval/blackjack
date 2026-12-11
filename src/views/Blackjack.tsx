@@ -8,7 +8,7 @@ export const Blackjack = () => {
 
   return (
     <main className="flex min-h-screen justify-center px-4 py-8">
-      <div className="w-full max-w-3xl space-y-6">
+      <div className="grid w-full max-w-7xl grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1.65fr)_minmax(18rem,1fr)]">
         <Table
           state={state}
           playerScore={playerScore}

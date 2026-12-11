@@ -77,18 +77,24 @@ const startRound = (
   };
 };
 
-const hit = (state: GameState, rules: GameRules): GameState => {
-  if (state.phase !== 'player-turn' || state.deck.length === 0) {
+const hit = (
+  state: GameState,
+  rules: GameRules,
+  replacementDeck?: readonly Card[],
+): GameState => {
+  const deck = replacementDeck ?? state.deck;
+
+  if (state.phase !== 'player-turn' || deck.length === 0) {
     return state;
   }
 
-  const { card, deck } = drawCard(state.deck);
+  const { card, deck: remainingDeck } = drawCard(deck);
   const playerHand = [...state.playerHand, card];
 
   if (scoreHand(playerHand).isBust) {
     return {
       ...state,
-      deck,
+      deck: remainingDeck,
       playerHand,
       phase: 'round-over',
       dealerHoleRevealed: true,
@@ -99,14 +105,14 @@ const hit = (state: GameState, rules: GameRules): GameState => {
   if (shouldAutoStand(playerHand, rules)) {
     return {
       ...state,
-      deck,
+      deck: remainingDeck,
       playerHand,
       phase: 'dealer-turn',
       dealerHoleRevealed: true,
     };
   }
 
-  return { ...state, deck, playerHand };
+  return { ...state, deck: remainingDeck, playerHand };
 };
 
 const stand = (state: GameState): GameState => {
@@ -117,25 +123,30 @@ const stand = (state: GameState): GameState => {
   return { ...state, phase: 'dealer-turn', dealerHoleRevealed: true };
 };
 
-const dealerDraw = (state: GameState): GameState => {
-  if (state.phase !== 'dealer-turn' || state.deck.length === 0) {
+const dealerDraw = (
+  state: GameState,
+  replacementDeck?: readonly Card[],
+): GameState => {
+  const deck = replacementDeck ?? state.deck;
+
+  if (state.phase !== 'dealer-turn' || deck.length === 0) {
     return state;
   }
 
-  const { card, deck } = drawCard(state.deck);
+  const { card, deck: remainingDeck } = drawCard(deck);
   const dealerHand = [...state.dealerHand, card];
 
   if (scoreHand(dealerHand).isBust) {
     return {
       ...state,
-      deck,
+      deck: remainingDeck,
       dealerHand,
       phase: 'round-over',
       result: resolveRound(state.playerHand, dealerHand),
     };
   }
 
-  return { ...state, deck, dealerHand };
+  return { ...state, deck: remainingDeck, dealerHand };
 };
 
 const finishRound = (state: GameState, rules: GameRules): GameState => {
@@ -162,11 +173,11 @@ export const createGameReducer =
       case 'start-round':
         return startRound(state, action.deck, rules);
       case 'hit':
-        return hit(state, rules);
+        return hit(state, rules, action.deck);
       case 'stand':
         return stand(state);
       case 'dealer-draw':
-        return dealerDraw(state);
+        return dealerDraw(state, action.deck);
       case 'finish-round':
         return finishRound(state, rules);
     }

@@ -28,7 +28,15 @@ describe('ResultDialog', () => {
     const dialog = screen.getByRole('dialog', { name: /ganaste/i });
 
     expect(dialog).toHaveAttribute('aria-modal', 'true');
+    expect(dialog).toHaveAttribute(
+      'aria-describedby',
+      'result-message result-scores',
+    );
     expect(screen.getByText(/blackjack.*ganaste la ronda/i)).toBeInTheDocument();
+    expect(screen.getByText('Tu puntaje')).toBeInTheDocument();
+    expect(screen.getByText('Puntaje de la banca')).toBeInTheDocument();
+    expect(screen.getByText('21')).toBeInTheDocument();
+    expect(screen.getByText('16')).toBeInTheDocument();
 
     const startButton = screen.getByRole('button', { name: /nuevo juego/i });
 

@@ -40,7 +40,7 @@ export const StatsPanel = () => {
   return (
     <section
       aria-labelledby="stats-title"
-      className="rounded-3xl border border-cream/10 bg-felt-dark/40 p-5 backdrop-blur-sm sm:p-6"
+      className="w-full max-w-3xl rounded-3xl border border-cream/10 bg-felt-dark/40 p-4 shadow-xl shadow-black/30 backdrop-blur-sm sm:p-6"
     >
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
@@ -61,7 +61,7 @@ export const StatsPanel = () => {
         </button>
       </header>
 
-      <dl className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
+      <dl className="mt-4 grid grid-cols-2 gap-2">
         {items.map((item) => (
           <div
             key={item.label}

@@ -18,6 +18,6 @@ export const PlayingCard = ({
     alt={hidden ? 'Carta oculta de la banca' : cardLabel(card)}
     draggable={false}
     style={{ animationDelay: `${dealDelayMs}ms` }}
-    className="card-enter h-28 w-20 rounded-lg border border-black/10 bg-white object-contain shadow-lg shadow-black/40 sm:h-40 sm:w-28 lg:h-28 lg:w-20"
+    className="card-enter h-28 w-20 rounded-lg border border-black/10 bg-white object-contain shadow-lg shadow-black/40 sm:h-40 sm:w-28 lg:aspect-[5/7] lg:h-auto lg:min-w-0 lg:w-20"
   />
 );

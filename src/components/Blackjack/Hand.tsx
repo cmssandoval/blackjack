@@ -25,7 +25,7 @@ export const Hand = ({ title, cards, hiddenIndex, active = false }: HandProps) =
         {title}
       </h2>
 
-      <div className="flex min-h-28 flex-wrap items-center justify-center gap-2 sm:min-h-40 lg:min-h-28 lg:gap-1">
+      <div className="flex min-h-28 flex-wrap items-center justify-center gap-2 sm:min-h-40 lg:min-h-28 lg:flex-nowrap lg:gap-1">
         {cards.length === 0 ? (
           <div className="flex h-28 w-20 flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-cream/20 bg-felt-dark/30 text-cream/30 sm:h-40 sm:w-28 lg:h-28 lg:w-20 lg:gap-1">
             <Spade aria-hidden="true" className="size-8" />

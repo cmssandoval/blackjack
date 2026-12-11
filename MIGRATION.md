@@ -2,9 +2,9 @@
 
 > Contrato de la Fase 0. Congela reglas, alcance, decisiones y criterios de aceptación antes de escribir código de producción.
 
-- **Estado:** Fase 5 integrada en `develop`; Fase 6 pendiente
+- **Estado:** Fase 6 completada en rama local; PR pendiente
 - **Rama de integración:** `develop`
-- **Rama de trabajo actual:** `develop`
+- **Rama de trabajo actual:** `chore/06-cleanup` (Fase 6, local, sin push)
 - **Rama estable y de deploy:** `main`
 - **Versión legado respaldada:** tag `v1.0.0-legacy` (local y remoto)
 - **Contrato:** commit `73162ce`; cierre Fase 0: `7939e9e`
@@ -13,6 +13,7 @@
 - **Fase 3:** commits `4b7d06d`, `82ad6bf` y `809ab4c`; PR #3; merge `6668f8a`
 - **Fase 4:** commits `ceef934`, `f5af358` y `c2814fb`; PR #4; merge `198ea1a`
 - **Fase 5:** commits `802850a`, `34b6468`, `8aafa5e` y `2a7a239`; PR #5; merge `7976c10`
+- **Fase 6:** commits `c9c13f3`, `0ce280b` y `b7675df`
 - **Última actualización:** 2026-12-10
 
 ## 1. Contexto
@@ -168,7 +169,7 @@ Criterios de arquitectura:
 - El estado de la ronda vive en un reducer; los puntajes se derivan de las manos, nunca se acumulan a mano.
 - El turno de la banca se ejecuta con efectos y timers con cleanup, nunca dentro del reducer.
 - El contexto se divide en `GameContext.ts` + `GameProvider.tsx`, siguiendo el patrón de referencia de TypeScript.
-- Las cartas se sirven desde `public/cartas` con `import.meta.env.BASE_URL` durante la migración; se evalúa moverlas a `src/assets` en la Fase 6.
+- Las cartas se mantienen en `public/cartas` y se sirven con `import.meta.env.BASE_URL`; moverlas a `src/assets` no aporta ventajas y complicaría los imports.
 - No se agrega router: hay una sola vista.
 
 ## 7. Estrategia de ramas, commits y CI
@@ -284,6 +285,7 @@ Ninguna. La configuración S17/H17 se resuelve a nivel de código en `src/config
 | 2026-12-10 | 3 | Reducer de ronda, contexto y turno de banca | Commits `4b7d06d`, `82ad6bf` y `809ab4c`; PR #3; merge `6668f8a`; CI en verde (17s) |
 | 2026-12-10 | 4 | Interfaz jugable con Tailwind, Lucide y accesibilidad | Commits `ceef934`, `f5af358` y `c2814fb`; PR #4; merge `198ea1a`; CI en verde (27s) |
 | 2026-12-10 | 5 | Resultado, animaciones y estadísticas persistentes | Commits `802850a`, `34b6468`, `8aafa5e` y `2a7a239`; PR #5; merge `7976c10`; CI en verde (24s) |
+| 2026-12-10 | 6 | Limpieza del legado, dependencias y documentación | Commits `c9c13f3`, `0ce280b` y `b7675df`; 136 tests; cobertura 99.35% |
 
 ### Fase 1 — Scaffold (completada)
 
@@ -336,6 +338,17 @@ Ninguna. La configuración S17/H17 se resuelve a nivel de código en `src/config
 - [x] 136 tests; cobertura 99.35%.
 - [x] Gates en verde: lint, typecheck, tests con cobertura y build.
 
+### Fase 6 — Limpieza (completada)
+
+- [x] Eliminados `src/blackjack/**`, `src/main.js`, `src/style.css` y `docs/`.
+- [x] Eliminado el reverso redundante `grey_back.png`; una baraja real usa un solo diseño de reverso.
+- [x] Cartas mantenidas en `public/cartas` con `BASE_URL`; no se duplican en `src/assets`.
+- [x] `underscore` retirada del proyecto y del lockfile.
+- [x] ESLint sin ignores del legado; paquete renombrado a `blackjack`.
+- [x] README reescrito en español con reglas, scripts, estructura, estadísticas y accesibilidad.
+- [x] 136 tests; cobertura 99.35%; build reproducible desde `dist/`.
+- [x] Gates en verde: lint, typecheck, tests con cobertura y build.
+
 ### Próximo paso
 
-**Fase 6 — Limpieza.** Eliminar el legado (`src/blackjack/**`, `src/main.js`, `src/style.css`, `docs/`), retirar `underscore` y cualquier dependencia muerta, consolidar los assets de cartas (se evalúa `public/cartas` frente a `src/assets`) y actualizar README/configuración de deploy. Tests de regresión deben seguir en verde sin tocar el comportamiento del juego. Gate: sin código ni dependencias muertas y build reproducible desde `dist/`.
+**Fase 7 — Release v2.0.0.** Integrar `develop` en `main`, configurar la publicación de GitHub Pages desde `dist/`, desplegar y verificar la demo en `https://cmssandoval.github.io/blackjack/`. Crear el tag `v2.0.0` y registrar el merge final. Gate: demo verificada y versión etiquetada.

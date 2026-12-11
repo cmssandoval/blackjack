@@ -149,6 +149,28 @@ describe('start-round', () => {
 });
 
 describe('hit', () => {
+  it('recycles an empty deck before drawing a player card', () => {
+    const state: GameState = {
+      ...createInitialGameState(),
+      phase: 'player-turn',
+      roundId: 1,
+      playerHand: [card('10'), card('6')],
+      dealerHand: [card('9'), card('7')],
+      deck: [],
+    };
+
+    const recycledDeck = deckStartingWith(card('4'));
+    const next = reducer(state, { type: 'hit', deck: recycledDeck });
+
+    expect(next.phase).toBe('player-turn');
+    expect(next.playerHand.map((item) => item.id)).toEqual([
+      '10S',
+      '6S',
+      '4S',
+    ]);
+    expect(next.deck).toHaveLength(recycledDeck.length - 1);
+  });
+
   it('adds a card and stays on the player turn below 21', () => {
     let state = startWith(
       deckStartingWith(
@@ -234,6 +256,31 @@ describe('stand', () => {
 });
 
 describe('dealer-draw', () => {
+  it('recycles an empty deck before drawing a dealer card', () => {
+    const state: GameState = {
+      ...createInitialGameState(),
+      phase: 'dealer-turn',
+      roundId: 1,
+      playerHand: [card('10'), card('8')],
+      dealerHand: [card('9'), card('7')],
+      deck: [],
+    };
+
+    const recycledDeck = deckStartingWith(card('2'));
+    const next = reducer(state, {
+      type: 'dealer-draw',
+      deck: recycledDeck,
+    });
+
+    expect(next.phase).toBe('dealer-turn');
+    expect(next.dealerHand.map((item) => item.id)).toEqual([
+      '9S',
+      '7S',
+      '2S',
+    ]);
+    expect(next.deck).toHaveLength(recycledDeck.length - 1);
+  });
+
   it('adds a card during the dealer turn', () => {
     let state = startWith(
       deckStartingWith(

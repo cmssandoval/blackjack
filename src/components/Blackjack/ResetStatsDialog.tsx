@@ -1,5 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Trash2 } from 'lucide-react';
+import { useModalDialog } from '@/hooks/useModalDialog';
 
 const CONFIRMATION = 'REINICIAR';
 
@@ -14,31 +16,19 @@ export const ResetStatsDialog = ({
 }: ResetStatsDialogProps) => {
   const [value, setValue] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
   const canConfirm = value === CONFIRMATION;
+  useModalDialog({
+    active: true,
+    containerRef: dialogRef,
+    initialFocusRef: inputRef,
+    onEscape: onCancel,
+  });
 
-  useEffect(() => {
-    inputRef.current?.focus();
-
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        onCancel();
-      }
-    };
-
-    window.addEventListener('keydown', onKeyDown);
-
-    return () => {
-      window.removeEventListener('keydown', onKeyDown);
-      document.body.style.overflow = previousOverflow;
-    };
-  }, [onCancel]);
-
-  return (
+  return createPortal(
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4 backdrop-blur-sm">
       <div
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="reset-stats-title"
@@ -94,6 +84,7 @@ export const ResetStatsDialog = ({
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 };

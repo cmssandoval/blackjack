@@ -75,7 +75,7 @@ export interface GameState {
 
 export type GameAction =
   | { readonly type: 'start-round'; readonly deck: readonly Card[] }
-  | { readonly type: 'hit' }
+  | { readonly type: 'hit'; readonly deck?: readonly Card[] }
   | { readonly type: 'stand' }
-  | { readonly type: 'dealer-draw' }
+  | { readonly type: 'dealer-draw'; readonly deck?: readonly Card[] }
   | { readonly type: 'finish-round' };

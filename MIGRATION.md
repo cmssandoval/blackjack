@@ -2,9 +2,9 @@
 
 > Contrato de la Fase 0. Congela reglas, alcance, decisiones y criterios de aceptación antes de escribir código de producción.
 
-- **Estado:** Fase 7 en curso; release v2.0.0 en rama local
+- **Estado:** Migración completada; v2.0.0 publicada y desplegada
 - **Rama de integración:** `develop`
-- **Rama de trabajo actual:** `release/v2.0.0`
+- **Rama de trabajo actual:** `develop`
 - **Rama estable y de deploy:** `main`
 - **Versión legado respaldada:** tag `v1.0.0-legacy` (local y remoto)
 - **Contrato:** commit `73162ce`; cierre Fase 0: `7939e9e`
@@ -14,7 +14,7 @@
 - **Fase 4:** commits `ceef934`, `f5af358` y `c2814fb`; PR #4; merge `198ea1a`
 - **Fase 5:** commits `802850a`, `34b6468`, `8aafa5e` y `2a7a239`; PR #5; merge `7976c10`
 - **Fase 6:** commits `c9c13f3`, `0ce280b`, `b7675df` y `5158056`; PR #6; merge `9da69f3`
-- **Fase 7:** release v2.0.0 en curso; tag pendiente
+- **Fase 7:** commits `2c363f3`, `eeefaf4` y `7a687cb`; PR #7; merge `a6098d8`; tag `v2.0.0` y release; deploy de Pages en 24s
 - **Última actualización:** 2026-12-10
 
 ## 1. Contexto
@@ -52,7 +52,7 @@ Estas reglas son el contrato funcional de la v2.0.0. Cualquier cambio requiere a
 | Regla | Definición |
 |---|---|
 | Mazo | 1 baraja de 52 cartas |
-| Barajado | Al inicio de cada ronda; si el mazo se agota, se crea y baraja uno nuevo |
+| Barajado | Al inicio de cada ronda; si el mazo se agota durante una ronda, se crea y baraja uno nuevo antes de pedir |
 | Reparto | 2 cartas al jugador y 2 a la banca; una de la banca queda oculta |
 | Valores | 2-10 nominal; J, Q y K valen 10 |
 | Ases | 11 o 1 según convenga; se elige el mayor total que no supere 21 |
@@ -287,6 +287,7 @@ Ninguna. La configuración S17/H17 se resuelve a nivel de código en `src/config
 | 2026-12-10 | 4 | Interfaz jugable con Tailwind, Lucide y accesibilidad | Commits `ceef934`, `f5af358` y `c2814fb`; PR #4; merge `198ea1a`; CI en verde (27s) |
 | 2026-12-10 | 5 | Resultado, animaciones y estadísticas persistentes | Commits `802850a`, `34b6468`, `8aafa5e` y `2a7a239`; PR #5; merge `7976c10`; CI en verde (24s) |
 | 2026-12-10 | 6 | Limpieza del legado, dependencias y documentación | Commits `c9c13f3`, `0ce280b`, `b7675df` y `5158056`; PR #6; merge `9da69f3`; CI en verde (28s) |
+| 2026-12-10 | 7 | Release v2.0.0 y deploy con GitHub Actions | Commits `2c363f3`, `eeefaf4` y `7a687cb`; PR #7; merge `a6098d8`; tag y release `v2.0.0`; deploy en 24s; demo verificada |
 
 ### Fase 1 — Scaffold (completada)
 
@@ -350,6 +351,17 @@ Ninguna. La configuración S17/H17 se resuelve a nivel de código en `src/config
 - [x] 136 tests; cobertura 99.35%; build reproducible desde `dist/`.
 - [x] Gates en verde: lint, typecheck, tests con cobertura y build.
 
-### Próximo paso
+### Fase 7 — Release v2.0.0 (completada)
 
-**Fase 7 — Release v2.0.0.** Integrar `develop` en `main`, configurar la publicación de GitHub Pages desde `dist/`, desplegar y verificar la demo en `https://cmssandoval.github.io/blackjack/`. Crear el tag `v2.0.0` y registrar el merge final. Gate: demo verificada y versión etiquetada.
+- [x] Job `deploy` en CI con `configure-pages@v6`, `upload-pages-artifact@v5` y `deploy-pages@v5`.
+- [x] Fuente de Pages cambiada a **GitHub Actions**.
+- [x] `gh-pages` retirado de dependencias, scripts y ramas.
+- [x] Versión `2.0.0` en `package.json` y lockfile.
+- [x] PR #7 mergeado en `main` (`a6098d8`) con `quality` y `deploy` en verde (29s y 24s).
+- [x] Demo verificada en `https://cmssandoval.github.io/blackjack/`.
+- [x] Tag `v2.0.0` y release publicados.
+- [x] `develop` sincronizada con `main`.
+
+### Fin de la migración
+
+La v2.0.0 cierra la migración. Próximos pasos posibles, fuera del alcance actual: selector visual S17/H17, más idiomas, sonidos y modo multijugador local.

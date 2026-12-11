@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'r
 import type { ReactNode } from 'react';
 import { GAME_RULES } from '@/config/gameRules';
 import type { Stats } from '@/schemas/stats';
-import { createShuffledDeck } from '@/utils/blackjack/deck';
+import { createShuffledDeck, ensureDeck } from '@/utils/blackjack/deck';
 import type { RandomSource } from '@/utils/blackjack/deck';
 import {
   createGameReducer,
@@ -44,8 +44,8 @@ export const GameProvider = ({
   }, [rng]);
 
   const hit = useCallback(() => {
-    dispatch({ type: 'hit' });
-  }, []);
+    dispatch({ type: 'hit', deck: ensureDeck(state.deck, rng) });
+  }, [rng, state.deck]);
 
   const stand = useCallback(() => {
     dispatch({ type: 'stand' });
@@ -59,13 +59,13 @@ export const GameProvider = ({
     const timer = window.setTimeout(() => {
       dispatch(
         dealerShouldHit(state.dealerHand, GAME_RULES)
-          ? { type: 'dealer-draw' }
+          ? { type: 'dealer-draw', deck: ensureDeck(state.deck, rng) }
           : { type: 'finish-round' },
       );
     }, dealerStepDelayMs);
 
     return () => window.clearTimeout(timer);
-  }, [state.phase, state.dealerHand, dealerStepDelayMs]);
+  }, [state.phase, state.dealerHand, state.deck, dealerStepDelayMs, rng]);
 
   useEffect(() => {
     const result = state.result;
@@ -80,18 +80,15 @@ export const GameProvider = ({
 
     recordedRound.current = state.roundId;
 
-    setStats((previous) => {
-      const next = recordRound(previous, {
-        result,
-        playerScore: scoreHand(state.playerHand),
-        dealerScore: scoreHand(state.dealerHand),
-      });
-
-      saveStats(next);
-
-      return next;
+    const next = recordRound(stats, {
+      result,
+      playerScore: scoreHand(state.playerHand),
+      dealerScore: scoreHand(state.dealerHand),
     });
-  }, [state.phase, state.result, state.roundId, state.playerHand, state.dealerHand]);
+
+    saveStats(next);
+    setStats(next);
+  }, [state.phase, state.result, state.roundId, state.playerHand, state.dealerHand, stats]);
 
   const resetStatistics = useCallback(() => {
     setStats(resetStoredStats());
